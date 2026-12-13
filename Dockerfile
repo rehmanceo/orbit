@@ -33,7 +33,7 @@ COPY --from=web /src/apps/web/dist/ apps/web/dist/
 # `[workspace.package] version` in Cargo.toml (scripts/version.sh), as the Rust image: schema_migrations records it.
 ARG ORBIT_VERSION TARGETOS TARGETARCH
 RUN test -n "$ORBIT_VERSION" || { echo 'Set --build-arg ORBIT_VERSION=$(scripts/version.sh)' >&2; exit 1; }
-RUN --mount=type=cache,target=/root/.cache/go-build \
+RUN --mount=type=cache,id=go-build,target=/root/.cache/go-build \
     CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -tags webdist \
       -ldflags "-s -w -X main.version=$ORBIT_VERSION" -o /orbit ./server/cmd/orbit
 
@@ -50,7 +50,7 @@ ENV ORBIT_ENV=production \
     ORBIT_ATTACHMENTS_PATH=/var/lib/orbit/attachments \
     ORBIT_BACKUPS_PATH=/var/backups/orbit
 USER 65532:65532
-VOLUME ["/var/lib/orbit", "/var/backups/orbit"]
+
 EXPOSE 8080 2525
 HEALTHCHECK --interval=5s --timeout=3s --start-period=5s --retries=10 CMD ["/orbit", "healthcheck"]
 ENTRYPOINT ["/orbit"]
